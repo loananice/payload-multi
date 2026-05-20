@@ -1,0 +1,16 @@
+# Env files
+services/cms-principal/.env
+services/cms-secondaire/.env
+
+# Node modules
+node_modules/
+services/cms-principal/node_modules/
+services/cms-secondaire/node_modules/
+
+# Next.js build
+services/cms-principal/.next/
+services/cms-secondaire/.next/
+
+# Migrations générées
+services/cms-principal/migrations/
+services/cms-secondaire/migrations/

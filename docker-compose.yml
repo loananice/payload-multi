@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  cms-principal:
+    build:
+      context: ./services/cms-principal
+    container_name: cms-principal
+    env_file:
+      - ./services/cms-principal/.env
+    depends_on:
+      - cms-principal-db
+    networks:
+      - cms-network
+
+  cms-principal-db:
+    image: postgres:16-alpine
+    container_name: cms-principal-db
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: payload_password
+      POSTGRES_DB: cms_principal
+    networks:
+      - cms-network
+
+  cms-secondaire:
+    build:
+      context: ./services/cms-secondaire
+    container_name: cms-secondaire
+    env_file:
+      - ./services/cms-secondaire/.env
+    depends_on:
+      - cms-secondaire-db
+    networks:
+      - cms-network
+
+  cms-secondaire-db:
+    image: postgres:16-alpine
+    container_name: cms-secondaire-db
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: payload_password
+      POSTGRES_DB: cms_secondaire
+    networks:
+      - cms-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - cms-principal
+      - cms-secondaire
+    networks:
+      - cms-network
+
+networks:
+  cms-network:
+    driver: bridge
