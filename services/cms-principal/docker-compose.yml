@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: cms-principal-db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: payload_password
+      POSTGRES_DB: cms_principal
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  payload:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: cms-principal
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+  node_modules:
