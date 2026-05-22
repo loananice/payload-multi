@@ -8,11 +8,7 @@ export const Articles: CollectionConfig = {
   hooks: {
     afterChange: [
       async ({ doc, operation, req }) => {
-        const isSyncRequest = req.headers.get
-          ? req.headers.get('x-sync-key') === process.env.SYNC_API_KEY
-          : (req.headers as any)['x-sync-key'] === process.env.SYNC_API_KEY
-
-        if (isSyncRequest) return
+        if (doc._synced) return
 
         try {
           const principalUrl = process.env.CMS_PRINCIPAL_URL || 'http://cms-principal:3000'
@@ -43,5 +39,6 @@ export const Articles: CollectionConfig = {
     { name: 'title', type: 'text', required: true },
     { name: 'content', type: 'textarea', required: true },
     { name: 'status', type: 'select', options: ['draft', 'published'], defaultValue: 'draft' },
+    { name: '_synced', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
   ],
 }

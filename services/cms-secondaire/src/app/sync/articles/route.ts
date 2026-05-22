@@ -3,7 +3,6 @@ import { getPayload } from 'payload'
 
 export const POST = async (request: Request) => {
   const syncKey = request.headers.get('x-sync-key')
-
   if (syncKey !== process.env.SYNC_API_KEY) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -12,39 +11,19 @@ export const POST = async (request: Request) => {
   const { operation, doc } = await request.json()
 
   try {
+    const data = { title: doc.title, content: doc.content, status: doc.status, _synced: true } as any
+
     if (operation === 'create') {
-      await payload.create({
-        collection: 'articles',
-        data: {
-          title: doc.title,
-          content: doc.content,
-          status: doc.status,
-        },
-      })
+      await payload.create({ collection: 'articles', data })
     } else if (operation === 'update') {
       const existing = await payload.find({
         collection: 'articles',
         where: { title: { equals: doc.title } },
       })
       if (existing.docs.length > 0) {
-        await payload.update({
-          collection: 'articles',
-          id: existing.docs[0].id,
-          data: {
-            title: doc.title,
-            content: doc.content,
-            status: doc.status,
-          },
-        })
+        await payload.update({ collection: 'articles', id: existing.docs[0].id, data })
       } else {
-        await payload.create({
-          collection: 'articles',
-          data: {
-            title: doc.title,
-            content: doc.content,
-            status: doc.status,
-          },
-        })
+        await payload.create({ collection: 'articles', data })
       }
     }
     return Response.json({ success: true })

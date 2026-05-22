@@ -19,7 +19,7 @@ COPY . .
 
 RUN npm run payload migrate:create -- --name init || true
 RUN npm run build
-RUN node_modules/.bin/tsc --outDir /app/migrations-js --esModuleInterop true --module nodenext --moduleResolution nodenext --target esnext --skipLibCheck true migrations/*.ts || true
+RUN mkdir -p /app/migrations-js && node_modules/.bin/tsc --outDir /app/migrations-js --esModuleInterop true --module nodenext --moduleResolution nodenext --target esnext --skipLibCheck true migrations/*.ts 2>/dev/null || true
 
 FROM base AS runner
 WORKDIR /app

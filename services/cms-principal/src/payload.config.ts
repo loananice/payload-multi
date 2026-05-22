@@ -19,6 +19,19 @@ export default buildConfig({
             baseDir: path.resolve(dirname),
         },
     },
+    onInit: async (payload) => {
+        try {
+            const result = await payload.db.pool.query(
+                "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'users')"
+            )
+            const exists = result.rows[0].exists
+            if (!exists) {
+                await payload.db.migrate()
+            }
+        } catch (e) {
+            console.log('[MIGRATE] Skipped:', e)
+        }
+    },
     collections: [Users, Media, Articles],
     editor: lexicalEditor(),
     secret: process.env.PAYLOAD_SECRET || '',
